@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import QCForm from './components/QCForm/QCForm'
-import ResultsDashboard from './components/ResultsDashboard/ResultsDashboard'
-import HistoryPanel from './components/HistoryPanel/HistoryPanel'
-import ReportGenerator from './components/ReportGenerator/ReportGenerator'
+import { ResultsDashboard, HistoryPanel, ReportGenerator } from './components/Review'
+import { evaluate } from './utils/evaluate'
 import Header from './components/Layout/Header'
 import { useLocalStorage } from './hooks/useLocalStorage'
 import { AppProvider } from './contexts/AppContext'
-import './App.css'
+
 
 function App() {
   const [activeTab, setActiveTab] = useState('new-test')
@@ -22,7 +21,7 @@ function App() {
       installationDate: '2023-01-15'
     },
     {
-      id: 'device-2', 
+      id: 'device-2',
       name: 'MOVIX 4.0 - ER',
       serialNumber: 'MOVX4002',
       facility: 'Emergency Department',
@@ -35,38 +34,12 @@ function App() {
       id: Date.now().toString(),
       timestamp: new Date().toISOString(),
       ...testData,
-      status: calculateTestStatus(testData)
+      status: evaluate(testData)
     }
-    
+
     setCurrentTest(newTest)
     setTests(prev => [newTest, ...prev])
     setActiveTab('results')
-  }
-
-  const calculateTestStatus = (testData) => {
-    const { REFERENCE_RANGES, calculateExpectedDose } = require('./utils/calculations')
-    const results = testData.results
-    const settings = testData.settings
-    
-    const expectedDose = calculateExpectedDose(settings)
-    const doseTolerance = REFERENCE_RANGES.dose.tolerance
-    
-    const checks = {
-      dose: Math.abs(results.dose - expectedDose) / expectedDose <= doseTolerance,
-      imageQuality: results.imageQuality >= REFERENCE_RANGES.imageQuality.min,
-      uniformity: results.uniformity >= REFERENCE_RANGES.uniformity.min,
-      noise: results.noise <= REFERENCE_RANGES.noise.max,
-      resolution: results.resolution >= REFERENCE_RANGES.resolution.min,
-      contrast: results.contrast >= REFERENCE_RANGES.contrast.min
-    }
-
-    const overall = Object.values(checks).every(check => check) ? 'PASS' : 'FAIL'
-
-    return {
-      overall,
-      details: checks,
-      expectedDose: parseFloat(expectedDose)
-    }
   }
 
   const appContext = {
@@ -82,8 +55,9 @@ function App() {
     <AppProvider value={appContext}>
       <div className="app">
         <Header activeTab={activeTab} setActiveTab={setActiveTab} currentTest={currentTest} />
-        
+
         <main className="app-main">
+          <p className="notice">Training simulation · Use fictional measurements only. These limits cannot certify equipment.</p>
           <AnimatePresence mode="wait">
             {activeTab === 'new-test' && (
               <motion.div
@@ -95,7 +69,7 @@ function App() {
                 <QCForm onSubmit={handleTestSubmit} devices={devices} />
               </motion.div>
             )}
-            
+
             {activeTab === 'results' && currentTest && (
               <motion.div
                 key="results"
@@ -103,14 +77,14 @@ function App() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
               >
-                <ResultsDashboard 
-                  test={currentTest} 
+                <ResultsDashboard
+                  test={currentTest}
                   onBack={() => setActiveTab('new-test')}
                   onViewHistory={() => setActiveTab('history')}
                 />
               </motion.div>
             )}
-            
+
             {activeTab === 'history' && (
               <motion.div
                 key="history"
@@ -118,7 +92,7 @@ function App() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
               >
-                <HistoryPanel 
+                <HistoryPanel
                   onSelectTest={(test) => {
                     setCurrentTest(test)
                     setActiveTab('results')
@@ -126,7 +100,7 @@ function App() {
                 />
               </motion.div>
             )}
-            
+
             {activeTab === 'report' && currentTest && (
               <motion.div
                 key="report"

@@ -3,9 +3,9 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 
 // Import all CSS files
-import './styles/globals.css'
+import './styles/lab.css'
 import './styles/animations.css'
-import './App.css'
+import './styles/App.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
