@@ -30,6 +30,8 @@ const Header = ({ activeTab, setActiveTab, currentTest }) => {
             return (
               <button
                 key={tab.id}
+                aria-label={tab.label}
+                aria-current={activeTab === tab.id ? 'page' : undefined}
                 className={`nav-button ${activeTab === tab.id ? 'active' : ''} ${tab.disabled ? 'disabled' : ''}`}
                 onClick={() => !tab.disabled && setActiveTab(tab.id)}
                 disabled={tab.disabled}
