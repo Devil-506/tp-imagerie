@@ -10,3 +10,18 @@ test('daily excludes weekly noise, weekly includes it',()=>{
 test('missing readings fail the selected checks',()=>{
   assert.equal(evaluate({testType:'daily',settings,results:{...results,dose:NaN}}).overall,'FAIL')
 })
+
+
+test('invalid acquisition settings never pass',()=>{
+  for (const changes of [{distance:0},{distance:-100},{kV:'70'},{mA:Infinity},{exposureTime:NaN},{filter:'invalid'},{mode:'invalid'}]) {
+    const report=evaluate({testType:'daily',settings:{...settings,...changes},results})
+    assert.equal(report.overall,'FAIL');assert.equal(report.expectedDose,null)
+  }
+})
+test('unsupported protocols and missing data fail without crashing',()=>{
+  for (const input of [undefined,{}, {testType:'constructor',settings,results},{testType:'invalid',settings,results},{testType:'daily',settings},{testType:'daily',results}]) assert.equal(evaluate(input).overall,'FAIL')
+})
+test('valid dose tolerance boundary',()=>{
+  assert.equal(evaluate({testType:'daily',settings,results:{...results,dose:.0735}}).overall,'PASS')
+  assert.equal(evaluate({testType:'daily',settings,results:{...results,dose:.0736}}).overall,'FAIL')
+})
