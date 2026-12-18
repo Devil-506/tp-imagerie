@@ -141,3 +141,11 @@
     padding: var(--space-md) var(--space-lg);
   }
 }
+
+/* Keep navigation understandable on touch screens, including without icons. */
+@media (max-width: 768px) {
+  .navigation { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:4px; padding:4px; }
+  .nav-button { flex-direction:column; gap:4px; margin:0; min-width:0; min-height:48px; padding:6px 2px; }
+  .nav-button span { display:block; font-size:11px; white-space:normal; text-align:center; }
+  .nav-button:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+}
